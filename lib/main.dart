@@ -702,49 +702,18 @@ class _DuaScreenState extends State<DuaScreen> with AppStateListenerMixin {
     return n.toString().split('').map((ch) => eastern[western.indexOf(ch)]).join();
   }
 
-  /// نشانه‌ی پایان آیه با عدد آیه دقیقاً در مرکز آن - فقط برای سوره‌ی فتح.
-  /// به‌جای کاراکتر یونیکد ۝ (که گلیفش ممکن است ناقص باشد و به‌صورت
-  /// باکس نمایش داده می‌شود)، یک دایره‌ی طلایی رسم می‌شود تا مستقل از فونت
-  /// همیشه درست نمایش داده شود.
-  InlineSpan _ayahEndMark(Color gold, int number) {
-    return WidgetSpan(
-      alignment: PlaceholderAlignment.middle,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
-        child: SizedBox(
-          width: 22,
-          height: 22,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: gold, width: 1.4),
-                ),
-              ),
-              Text(
-                _easternDigits(number),
-                style: TextStyle(
-                  fontFamily: 'Roboto',
-                  fontSize: 9,
-                  color: gold,
-                  fontWeight: FontWeight.bold,
-                  height: 1,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+  /// نشانه‌ی پایان آیه: کاراکتر U+06DD و بلافاصله بعد از آن شماره‌ی آیه.
+  /// فونت Amiri Quran خودش عدد بعد از U+06DD را داخل نماد قرار می‌دهد.
+  InlineSpan _ayahEndMark(Color gold, int number, TextStyle base) {
+    return TextSpan(
+      text: '\u06DD${_easternDigits(number)}',
+      style: base.copyWith(color: gold),
     );
   }
 
   /// متن یک بخش از سوره‌ی فتح را که با نشانه‌های {عدد} کدگذاری شده، به
-  /// فهرستی از TextSpan/WidgetSpan تبدیل می‌کند تا هر آیه با نشانه‌ی ۝
-  /// شماره‌دار پایان یابد.
+  /// فهرستی از TextSpan تبدیل می‌کند تا هر آیه با نشانه‌ی ۝ شماره‌دار
+  /// پایان یابد.
   List<InlineSpan> _fathAyahSpans(String raw, TextStyle style, Color gold) {
     final spans = <InlineSpan>[];
     final regex = RegExp(r'\{(\d+)\}');
@@ -753,7 +722,7 @@ class _DuaScreenState extends State<DuaScreen> with AppStateListenerMixin {
       if (m.start > last) {
         spans.add(TextSpan(text: raw.substring(last, m.start), style: style));
       }
-      spans.add(_ayahEndMark(gold, int.parse(m.group(1)!)));
+      spans.add(_ayahEndMark(gold, int.parse(m.group(1)!), style));
       spans.add(TextSpan(text: ' ', style: style));
       last = m.end;
     }
